@@ -25,7 +25,7 @@ public class ContagemCsvAoIniciar implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        long quantidade = leitorCsv.contarRegistros(Path.of(caminhoCsv));
-        log.info("CSV lido com sucesso: {} registros de dados em {}", quantidade, Path.of(caminhoCsv).toAbsolutePath());
+        var ataques = leitorCsv.lerAtaques(Path.of(caminhoCsv));
+        log.info("CSV convertido com sucesso: {} objetos AtaqueCibernetico em {}", ataques.size(), Path.of(caminhoCsv).toAbsolutePath());
     }
 }
