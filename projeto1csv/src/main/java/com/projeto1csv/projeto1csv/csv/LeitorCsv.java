@@ -56,8 +56,10 @@ public class LeitorCsv {
         return quantidade;
     }
 
-    public List<AtaqueCibernetico> lerAtaques(Path caminho) throws IOException {
+    public ResultadoLeituraCsv lerAtaques(Path caminho) throws IOException {
         List<AtaqueCibernetico> ataques = new ArrayList<>();
+        List<ErroRegistroCsv> erros = new ArrayList<>();
+        long registrosLidos = 0;
         try (BufferedReader bufferedReader = Files.newBufferedReader(caminho, StandardCharsets.UTF_8);
              PushbackReader reader = semBOM(bufferedReader);
              CSVParser parser = CSVFormat.DEFAULT.builder()
@@ -72,21 +74,22 @@ public class LeitorCsv {
             }
 
             for (CSVRecord registro : parser) {
+                registrosLidos++;
                 if (registro.size() != CABECALHOS_ESPERADOS.size()) {
-                    throw new IOException("Registro CSV " + registro.getRecordNumber()
-                            + " contém " + registro.size() + " colunas; eram esperadas 25.");
+                    erros.add(new ErroRegistroCsv(registro.getRecordNumber(),
+                            "Esperadas 25 colunas, encontradas " + registro.size()));
+                    continue;
                 }
                 try {
                     AtaqueCibernetico ataque = converter(registro);
                     validador.validar(ataque);
                     ataques.add(ataque);
                 } catch (RuntimeException e) {
-                    throw new IOException("Registro CSV " + registro.getRecordNumber()
-                            + " inválido: " + e.getMessage(), e);
+                    erros.add(new ErroRegistroCsv(registro.getRecordNumber(), e.getMessage()));
                 }
             }
         }
-        return ataques;
+        return new ResultadoLeituraCsv(List.copyOf(ataques), List.copyOf(erros), registrosLidos);
     }
 
     private AtaqueCibernetico converter(CSVRecord registro) {

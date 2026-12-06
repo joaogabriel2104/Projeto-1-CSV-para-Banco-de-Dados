@@ -11,3 +11,4 @@ spring:
 app:
   csv:
     path: ${CSV_PATH:../cybersecurity_attacks.csv}
+    error-report: ${CSV_ERROR_REPORT:relatorio-erros-importacao.csv}
