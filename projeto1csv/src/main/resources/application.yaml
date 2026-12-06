@@ -5,6 +5,9 @@ spring:
     url: jdbc:postgresql://localhost:5433/cyber_attacks
     username: postgres
     password: host
+  jpa:
+    hibernate:
+      ddl-auto: update
 app:
   csv:
     path: ${CSV_PATH:../cybersecurity_attacks.csv}

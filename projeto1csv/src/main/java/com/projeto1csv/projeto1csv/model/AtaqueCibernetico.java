@@ -1,37 +1,101 @@
 package com.projeto1csv.projeto1csv.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "ataques_ciberneticos")
 public class AtaqueCibernetico {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "event_timestamp", nullable = false)
     private LocalDateTime timestamp;
+
+    @Column(name = "source_ip_address", nullable = false, length = 15)
     private String sourceIpAddress;
+
+    @Column(name = "destination_ip_address", nullable = false, length = 15)
     private String destinationIpAddress;
+
+    @Column(name = "source_port", nullable = false)
     private Integer sourcePort;
+
+    @Column(name = "destination_port", nullable = false)
     private Integer destinationPort;
+
+    @Column(nullable = false, length = 10)
     private String protocol;
+
+    @Column(name = "packet_length", nullable = false)
     private Integer packetLength;
+
+    @Column(name = "packet_type", nullable = false, length = 20)
     private String packetType;
+
+    @Column(name = "traffic_type", nullable = false, length = 20)
     private String trafficType;
+
+    @Column(name = "payload_data", columnDefinition = "TEXT")
     private String payloadData;
+
+    @Column(name = "malware_indicators", length = 30)
     private String malwareIndicators;
+
+    @Column(name = "anomaly_scores", nullable = false)
     private Double anomalyScores;
+
+    @Column(name = "alerts_warnings", length = 50)
     private String alertsWarnings;
+
+    @Column(name = "attack_type", nullable = false, length = 30)
     private String attackType;
+
+    @Column(name = "attack_signature", nullable = false, length = 50)
     private String attackSignature;
+
+    @Column(name = "action_taken", nullable = false, length = 20)
     private String actionTaken;
+
+    @Column(name = "severity_level", nullable = false, length = 20)
     private String severityLevel;
+
+    @Column(name = "user_information", nullable = false, length = 100)
     private String userInformation;
+
+    @Column(name = "device_information", nullable = false, length = 200)
     private String deviceInformation;
+
+    @Column(name = "network_segment", nullable = false, length = 30)
     private String networkSegment;
+
+    @Column(name = "geo_location_data", nullable = false, length = 100)
     private String geoLocationData;
+
+    @Column(name = "proxy_information", length = 50)
     private String proxyInformation;
+
+    @Column(name = "firewall_logs", length = 50)
     private String firewallLogs;
+
+    @Column(name = "ids_ips_alerts", length = 50)
     private String idsIpsAlerts;
+
+    @Column(name = "log_source", nullable = false, length = 30)
     private String logSource;
 
     public AtaqueCibernetico() {
     }
+
+    public Long getId() { return id; }
 
     public AtaqueCibernetico(
             LocalDateTime timestamp,
