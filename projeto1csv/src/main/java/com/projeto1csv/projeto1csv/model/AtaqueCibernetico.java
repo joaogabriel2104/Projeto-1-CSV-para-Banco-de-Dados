@@ -17,6 +17,9 @@ public class AtaqueCibernetico {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "fingerprint", length = 64)
+    private String fingerprint;
+
     @Column(name = "event_timestamp", nullable = false)
     private LocalDateTime timestamp;
 
@@ -96,6 +99,8 @@ public class AtaqueCibernetico {
     }
 
     public Long getId() { return id; }
+    public String getFingerprint() { return fingerprint; }
+    public void setFingerprint(String fingerprint) { this.fingerprint = fingerprint; }
 
     public AtaqueCibernetico(
             LocalDateTime timestamp,

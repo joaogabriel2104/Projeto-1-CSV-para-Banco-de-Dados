@@ -1,6 +1,8 @@
 package com.projeto1csv.projeto1csv.csv;
 
+import com.projeto1csv.projeto1csv.model.AtaqueCibernetico;
 import com.projeto1csv.projeto1csv.repository.AtaqueRepository;
+import com.projeto1csv.projeto1csv.service.FingerprintAtaque;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.slf4j.Logger;
@@ -15,6 +17,9 @@ import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 @Component
 public class ImportacaoCsvAoIniciar implements ApplicationRunner {
@@ -39,12 +44,34 @@ public class ImportacaoCsvAoIniciar implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         ResultadoLeituraCsv resultado = leitorCsv.lerAtaques(Path.of(caminhoCsv));
         gravarRelatorio(resultado.erros());
-        var persistidos = ataqueRepository.saveAll(resultado.ataques());
-        log.info("Importação concluída: lidos={}, válidos={}, persistidos={}, erros={}",
-                resultado.registrosLidos(), resultado.ataques().size(), persistidos.size(), resultado.erros().size());
+        preencherFingerprintsExistentes();
+        Set<String> fingerprints = new HashSet<>(ataqueRepository.findFingerprints());
+        var novosAtaques = new ArrayList<AtaqueCibernetico>();
+        for (var ataque : resultado.ataques()) {
+            String fingerprint = FingerprintAtaque.gerar(ataque);
+            ataque.setFingerprint(fingerprint);
+            if (fingerprints.add(fingerprint)) {
+                novosAtaques.add(ataque);
+            }
+        }
+        var persistidos = ataqueRepository.saveAll(novosAtaques);
+        long duplicados = resultado.ataques().size() - novosAtaques.size();
+        log.info("Importação concluída: lidos={}, válidos={}, persistidos={}, duplicados={}, erros={}",
+                resultado.registrosLidos(), resultado.ataques().size(), persistidos.size(), duplicados,
+                resultado.erros().size());
         if (!resultado.erros().isEmpty()) {
             log.warn("Relatório de erros gravado em {}", Path.of(caminhoRelatorio).toAbsolutePath());
         }
+    }
+
+    private void preencherFingerprintsExistentes() {
+        var antigos = ataqueRepository.findAllByFingerprintIsNull();
+        if (antigos.isEmpty()) {
+            return;
+        }
+        antigos.forEach(ataque -> ataque.setFingerprint(FingerprintAtaque.gerar(ataque)));
+        ataqueRepository.saveAll(antigos);
+        log.info("Impressões digitais adicionadas a {} registros já existentes", antigos.size());
     }
 
     private void gravarRelatorio(java.util.List<ErroRegistroCsv> erros) throws IOException {
