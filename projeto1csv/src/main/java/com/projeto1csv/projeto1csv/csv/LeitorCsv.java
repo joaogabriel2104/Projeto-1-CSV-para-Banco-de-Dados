@@ -1,6 +1,7 @@
 package com.projeto1csv.projeto1csv.csv;
 
 import com.projeto1csv.projeto1csv.model.AtaqueCibernetico;
+import com.projeto1csv.projeto1csv.validation.ValidadorAtaqueCibernetico;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LeitorCsv {
+    private final ValidadorAtaqueCibernetico validador = new ValidadorAtaqueCibernetico();
 
     private static final List<String> CABECALHOS_ESPERADOS = List.of(
             "Timestamp", "Source IP Address", "Destination IP Address", "Source Port",
@@ -75,10 +77,12 @@ public class LeitorCsv {
                             + " contém " + registro.size() + " colunas; eram esperadas 25.");
                 }
                 try {
-                    ataques.add(converter(registro));
+                    AtaqueCibernetico ataque = converter(registro);
+                    validador.validar(ataque);
+                    ataques.add(ataque);
                 } catch (RuntimeException e) {
-                    throw new IOException("Não foi possível converter o registro CSV "
-                            + registro.getRecordNumber() + ".", e);
+                    throw new IOException("Registro CSV " + registro.getRecordNumber()
+                            + " inválido: " + e.getMessage(), e);
                 }
             }
         }
